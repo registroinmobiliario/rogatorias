@@ -1,0 +1,12 @@
+global-styling:
+  css:
+    theme:
+      css/dxpr_theme_subtheme.css: { minified: false, weight: 6 }
+
+# Estilos que SOLO se cargan en el PDF
+# Nota: NO los agregues globalmente, se adjuntarán en la plantilla Twig
+pdf-styles:
+  version: 1.0
+  css:
+    theme:
+      css/pdf.css: { media: print }

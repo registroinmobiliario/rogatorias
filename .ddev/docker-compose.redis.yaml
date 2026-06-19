@@ -1,0 +1,16 @@
+# Redis local para DDEV.
+# Equivalente práctico para desarrollo local. Si preferís el addon oficial:
+# ddev add-on get ddev/ddev-redis && ddev restart
+
+services:
+  redis:
+    container_name: ddev-${DDEV_SITENAME}-redis
+    image: redis:7-alpine
+    restart: "no"
+    expose:
+      - "6379"
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+    networks:
+      - default

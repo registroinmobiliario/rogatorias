@@ -1,0 +1,5 @@
+# Schema for the theme setting configuration file of the Registro Inmobiliario theme.
+
+registroinmobiliario.settings:
+  type: theme_settings
+  label: 'Registro Inmobiliario settings'

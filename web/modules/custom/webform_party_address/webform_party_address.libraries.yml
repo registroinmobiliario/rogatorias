@@ -1,0 +1,10 @@
+estilos_direccion:
+  css:
+    component:
+      css/party-address.css: {}
+  js:
+    js/party-address.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/once

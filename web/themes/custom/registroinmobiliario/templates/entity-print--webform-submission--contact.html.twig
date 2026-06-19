@@ -1,0 +1,22 @@
+{{ attach_library('registro_inmobiliario/pdf-styles') }}
+
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{{ title }}</title>
+    {{ entity_print_css }}
+</head>
+<body>
+    <div class="pdf-header">
+        <h1>Formulario: Contacto</h1>
+    </div>
+
+    <div class="page-content">
+        {{ content }}
+    </div>
+
+    <div class="pdf-footer">
+        <!-- El número de página se insertará vía PHP, no por CSS -->
+    </div>
+</body>
+</html>

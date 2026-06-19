@@ -1,0 +1,43 @@
+<?php
+
+/**
+ * @file
+ * Contiene funciones auxiliares para el elemento Party Address.
+ */
+
+/**
+ * Función Helper: Retorna las opciones guardando TEXTO = TEXTO.
+ */
+function _webform_party_address_obtener_hijos_texto($parent_id, $empty_label) {
+  $options = ['' => $empty_label];
+  try {
+    $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadTree('geografia_argentina', $parent_id, 1, FALSE);
+    foreach ($terms as $term) {
+      $options[$term->name] = $term->name;
+    }
+  } catch (\Exception $e) {}
+  return $options;
+}
+
+/**
+ * Función Helper: Busca un ID internamente usando el nombre y su padre.
+ */
+function _webform_party_address_buscar_tid($nombre, $parent_id = 0) {
+  if (empty($nombre)) return NULL;
+  
+  $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties([
+    'vid' => 'geografia_argentina',
+    'name' => $nombre,
+  ]);
+
+  foreach ($terms as $term) {
+    $parents = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadParents($term->id());
+    if ($parent_id == 0 && empty($parents)) {
+      return $term->id();
+    }
+    if ($parent_id > 0 && isset($parents[$parent_id])) {
+      return $term->id();
+    }
+  }
+  return NULL;
+}

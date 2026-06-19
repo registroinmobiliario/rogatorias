@@ -1,0 +1,37 @@
+name: registro-inmobiliario-jujuy
+type: drupal
+docroot: web
+
+php_version: "8.3"
+webserver_type: nginx-fpm
+
+database:
+  type: mariadb
+  version: "10.11"
+
+composer_version: "2"
+
+timezone: America/Argentina/Jujuy
+
+upload_dirs:
+  - sites/default/files
+
+web_environment:
+  - DRUPAL_ENVIRONMENT=local
+  - DRUPAL_DB_HOST=db
+  - DRUPAL_DB_PORT=3306
+  - DRUPAL_DB_NAME=db
+  - DRUPAL_DB_USER=db
+  - DRUPAL_DB_PASSWORD=db
+  - REDIS_HOST=redis
+  - REDIS_PORT=6379
+  - REDIS_PASSWORD=
+  - DRUPAL_HASH_SALT=local-dev-only-change-me
+  - DRUPAL_TRUSTED_HOST_PATTERNS=^registro-inmobiliario-jujuy.ddev.site$,^localhost$
+
+use_dns_when_possible: true
+router_http_port: "80"
+router_https_port: "443"
+
+# Ubuntu 24.04 nativo + Docker tiene buen rendimiento de filesystem.
+# No se requiere Mutagen/NFS salvo que exista un problema real de performance.

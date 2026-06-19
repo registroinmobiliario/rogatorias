@@ -1,0 +1,144 @@
+name: registro-inmobiliario-jujuy
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        UID: ${APP_UID:-1000}
+        GID: ${APP_GID:-1000}
+    image: registro-inmobiliario-jujuy/app:${APP_IMAGE_TAG:-latest}
+    container_name: rij_app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DRUPAL_ENVIRONMENT: ${DRUPAL_ENVIRONMENT:-prod}
+      DRUPAL_DB_HOST: db
+      DRUPAL_DB_PORT: 3306
+      DRUPAL_DB_NAME: ${DRUPAL_DB_NAME}
+      DRUPAL_DB_USER: ${DRUPAL_DB_USER}
+      DRUPAL_DB_PASSWORD: ${DRUPAL_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      TZ: ${TZ:-America/Argentina/Jujuy}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${APP_BIND_IP:-127.0.0.1}:${APP_PORT:-8080}:8080"
+    volumes:
+      - ./web/sites/default/files:/var/www/html/web/sites/default/files
+      - ./private-files:/var/www/html/private
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m,uid=1000,gid=1000
+      - /run:rw,nosuid,nodev,size=64m,uid=1000,gid=1000
+      - /var/cache/nginx:rw,nosuid,nodev,size=128m,uid=1000,gid=1000
+      - /var/lib/nginx/tmp:rw,nosuid,nodev,size=128m,uid=1000,gid=1000
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - jujuy_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz | grep -q ok"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  db:
+    image: mariadb:10.11
+    container_name: rij_db
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MARIADB_DATABASE: ${DRUPAL_DB_NAME}
+      MARIADB_USER: ${DRUPAL_DB_USER}
+      MARIADB_PASSWORD: ${DRUPAL_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      TZ: ${TZ:-America/Argentina/Jujuy}
+    command:
+      - --transaction-isolation=READ-COMMITTED
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --max_allowed_packet=256M
+      - --innodb_file_per_table=1
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - jujuy_net
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -uroot -p\"$${MARIADB_ROOT_PASSWORD}\" --silent"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: rij_redis
+    restart: unless-stopped
+    env_file:
+      - .env
+    command:
+      - sh
+      - -c
+      - >
+        redis-server
+        --appendonly yes
+        --requirepass "$${REDIS_PASSWORD}"
+        --maxmemory "$${REDIS_MAXMEMORY:-256mb}"
+        --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    networks:
+      - jujuy_net
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep -q PONG"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+
+  backup:
+    build:
+      context: .
+      dockerfile: docker/backup/Dockerfile
+    image: registro-inmobiliario-jujuy/backup:${APP_IMAGE_TAG:-latest}
+    container_name: rij_backup
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DRUPAL_DB_HOST: db
+      DRUPAL_DB_PORT: 3306
+      DRUPAL_DB_NAME: ${DRUPAL_DB_NAME}
+      DRUPAL_DB_USER: ${DRUPAL_DB_USER}
+      DRUPAL_DB_PASSWORD: ${DRUPAL_DB_PASSWORD}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
+      BACKUP_CRON: ${BACKUP_CRON:-0 2 * * *}
+      FILES_SOURCE_DIR: /var/www/html/web/sites/default/files
+      BACKUP_DIR: /backups
+      TZ: ${TZ:-America/Argentina/Jujuy}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./web/sites/default/files:/var/www/html/web/sites/default/files:ro
+      - ./backups:/backups
+    networks:
+      - jujuy_net
+
+volumes:
+  db_data:
+  redis_data:
+
+networks:
+  jujuy_net:
+    driver: bridge
+    internal: true

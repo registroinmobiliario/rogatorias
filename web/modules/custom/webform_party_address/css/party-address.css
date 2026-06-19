@@ -1,0 +1,90 @@
+/* ==========================================================================
+   FLEXBOX DINÁMICO: CADA FILA SE AUTO-AJUSTA
+   ========================================================================== */
+
+/* Obligamos a los contenedores YAML a comportarse como verdaderas filas Flex,
+   PERO le damos permiso a Drupal de ocultarlos cuando el #states lo requiera */
+.js-webform-type-webform-party-address .webform-flexbox:not(.js-webform-states-hidden) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  gap: 15px !important;
+  width: 100% !important;
+  margin-bottom: 15px !important;
+}
+
+/* Sometemos a DXPR: Los campos hijos se estirarán según el espacio disponible */
+.js-webform-type-webform-party-address .webform-flexbox > .form-item,
+.js-webform-type-webform-party-address .webform-flexbox > .js-form-item,
+.js-webform-type-webform-party-address .webform-flexbox > div {
+  flex: 1 1 200px !important; /* Crece, se encoge, y si es menor a 200px (celular) salta abajo */
+  min-width: 0 !important;
+  width: auto !important; /* Mata el 100% de Bootstrap */
+  margin: 0 !important;
+}
+
+/* Fix para los selectores que se quieren desbordar */
+.js-webform-type-webform-party-address select,
+.js-webform-type-webform-party-address input[type="text"] {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* ==========================================================================
+   PROTECCIÓN ABSOLUTA DE LA BARRA DE "AGREGAR MÁS" (vs Bootstrap 5)
+   ========================================================================== */
+
+/* Contenedor Flex principal */
+div.webform-multiple-add {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 15px !important;
+  margin-top: 15px !important;
+  padding-top: 15px !important;
+  border-top: 1px dashed #ccc !important;
+}
+
+/* El div intermedio de Drupal */
+div.webform-multiple-add .form-item.form-type-number {
+  display: block !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* El Input Group de Bootstrap 5: Le damos un ancho rígido e inamovible */
+div.webform-multiple-add .input-group {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  width: 145px !important; /* Fuerza bruta */
+}
+
+/* El campo de texto numérico */
+div.webform-multiple-add .input-group > input[type="number"] {
+  width: 60px !important;
+  min-width: 60px !important;
+  flex: 0 0 60px !important;
+  text-align: center !important;
+  margin: 0 !important;
+  padding: 0 5px !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+/* El texto "más items" */
+div.webform-multiple-add .input-group > .input-group-text {
+  width: 120px !important;
+  min-width: 120px !important;
+  flex: 0 0 120px !important;
+  white-space: nowrap !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
